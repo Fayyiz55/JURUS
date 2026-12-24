@@ -3,6 +3,7 @@ Smart Healthcare Appointment Management Platform
 National Community Healthcare Agency
 """
 import os
+import re
 import hmac
 import time
 import base64
@@ -13,7 +14,7 @@ from contextlib import contextmanager, asynccontextmanager
 from functools import partial
 
 from fastapi import FastAPI, Request, Form, HTTPException
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 import psycopg2
 from psycopg2.extras import RealDictCursor
@@ -307,6 +308,8 @@ def book_submit(
         raise HTTPException(status_code=400, detail="Invalid appointment time slot")
     if clinic not in ALLOWED_CLINICS:
         raise HTTPException(status_code=400, detail="Invalid clinic selection")
+    if not re.fullmatch(r"[0-9]{10,11}", phone):
+        raise HTTPException(status_code=400, detail="Invalid phone number")
     try:
         appt_date = date.fromisoformat(appointment_date)
     except ValueError:
@@ -321,14 +324,24 @@ def book_submit(
         cur.execute("""
             INSERT INTO portal.patients (name, ic_number, phone)
             VALUES (%s, %s, %s)
-            ON CONFLICT (ic_number) DO UPDATE SET phone = EXCLUDED.phone
+            ON CONFLICT (ic_number) DO NOTHING
             RETURNING id
         """, (name, ic_number, phone))
-        patient_id = cur.fetchone()[0]
+        row = cur.fetchone()
+        notes = None
+        if row:
+            patient_id = row[0]
+        else:
+            # Existing patient. This form is public, so it must never change a
+            # patient record; keep a different number on the booking for staff.
+            cur.execute("SELECT id, phone FROM portal.patients WHERE ic_number = %s", (ic_number,))
+            patient_id, phone_on_record = cur.fetchone()
+            if phone != phone_on_record:
+                notes = f"Unverified phone given at booking: {phone}"
         cur.execute("""
-            INSERT INTO portal.appointments (patient_id, appointment_date, appointment_time, clinic)
-            VALUES (%s, %s, %s, %s)
-        """, (patient_id, appointment_date, appointment_time, clinic))
+            INSERT INTO portal.appointments (patient_id, appointment_date, appointment_time, clinic, notes)
+            VALUES (%s, %s, %s, %s, %s)
+        """, (patient_id, appointment_date, appointment_time, clinic, notes))
     return RedirectResponse(url="/?booked=1", status_code=303)
 
 
@@ -486,5 +499,7 @@ def health():
             cur.execute("SELECT 1")
             cur.fetchone()
         return {"status": "ok", "db": "connected"}
-    except Exception as e:
-        return {"status": "error", "db": str(e)}
+    except Exception as exc:
+        # Details go to the service log, not to a public response.
+        print(f"[health] database check failed: {exc}")
+        return JSONResponse({"status": "error", "db": "unavailable"}, status_code=503)
