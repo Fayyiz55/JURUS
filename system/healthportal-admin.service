@@ -10,7 +10,8 @@ User=portalstaff
 Group=portalapp
 WorkingDirectory=/opt/healthportal
 EnvironmentFile=/etc/healthportal/db.env
-# Root-only file (mode 600), read by systemd
+# Root-only file (mode 600), read by systemd. Its DB_USER and DB_PASSWORD
+# replace the patient portal's, so staff use their own database account.
 EnvironmentFile=/etc/healthportal/admin.env
 ExecStart=/opt/healthportal/venv/bin/uvicorn admin:app \
     --host 127.0.0.1 \
