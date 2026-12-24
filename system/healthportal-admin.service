@@ -1,0 +1,48 @@
+[Unit]
+Description=Healthcare Staff Portal — FastAPI App
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=exec
+# Own user, so a hacked patient portal cannot read this process or its secrets
+User=portalstaff
+Group=portalapp
+WorkingDirectory=/opt/healthportal
+EnvironmentFile=/etc/healthportal/db.env
+# Root-only file (mode 600), read by systemd
+EnvironmentFile=/etc/healthportal/admin.env
+ExecStart=/opt/healthportal/venv/bin/uvicorn admin:app \
+    --host 127.0.0.1 \
+    --port 8001 \
+    --workers 1 \
+    --no-access-log
+Restart=always
+RestartSec=5
+
+# Keep a login attack from starving the patient portal
+CPUQuota=50%
+MemoryMax=300M
+TasksMax=100
+
+# === Security hardening (same as healthportal.service) ===
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=healthportal-admin
+
+[Install]
+WantedBy=multi-user.target

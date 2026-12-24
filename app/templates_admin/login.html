@@ -15,7 +15,6 @@
   button:hover { background: #004d26; }
   .error { background: #f8d7da; color: #721c24; padding: 0.8em 1em; border-radius: 4px; margin-bottom: 1em; }
   .notice { background: #fff3cd; color: #664d03; padding: 0.8em 1em; border-radius: 4px; margin-bottom: 1em; font-size: 0.9em; }
-  .back { display: inline-block; margin-top: 1em; color: #006633; text-decoration: none; font-weight: 600; }
 </style>
 </head>
 <body>
@@ -28,11 +27,10 @@
 {% if setup_notice %}
 <div class="notice">⚠️ {{ setup_notice }}</div>
 {% endif %}
-<form method="POST" action="/admin/login" autocomplete="off">
+<form method="POST" action="/login" autocomplete="off">
   <label>Username<input type="text" name="username" required autocomplete="username"></label>
   <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
   <button type="submit">Sign in</button>
 </form>
-<a class="back" href="/">← Back to portal</a>
 </body>
 </html>
