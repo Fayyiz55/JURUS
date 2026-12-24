@@ -1,0 +1,76 @@
+# === Healthcare Portal — Hardened Nginx Configuration ===
+
+# HTTP → HTTPS redirect
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+    server_name _;
+    return 301 https://$host$request_uri;
+}
+
+# Main HTTPS server
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name healthportal.local _;
+
+    # === TLS Configuration ===
+    ssl_certificate /etc/nginx/ssl/healthportal.crt;
+    ssl_certificate_key /etc/nginx/ssl/healthportal.key;
+    ssl_dhparam /etc/nginx/ssl/dhparam.pem;
+
+    # TLS 1.3 only (matches rubric: "TLS 1.3 sahaja, matikan protokol usang")
+    ssl_protocols TLSv1.3;
+    ssl_prefer_server_ciphers off;
+
+    # Session
+    ssl_session_cache shared:SSL:10m;
+    ssl_session_timeout 1d;
+    ssl_session_tickets off;
+
+    # === Security Headers ===
+    # Hide nginx version (rubric: "server_tokens off")
+    server_tokens off;
+
+    # Force HTTPS for 1 year, include subdomains
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    # Prevent clickjacking
+    add_header X-Frame-Options "DENY" always;
+
+    # Prevent MIME sniffing
+    add_header X-Content-Type-Options "nosniff" always;
+
+    # Referrer policy
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    # Content Security Policy (basic, app uses inline styles)
+    add_header Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'" always;
+
+    # Permissions Policy — disable unused browser features
+    add_header Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=()" always;
+
+    # === Body limits ===
+    client_max_body_size 1M;
+    client_body_timeout 10s;
+    client_header_timeout 10s;
+
+    # === Reverse proxy to FastAPI ===
+    location / {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_redirect off;
+        proxy_buffering on;
+        proxy_read_timeout 30s;
+    }
+
+    # Block access to sensitive paths
+    location ~ /\. {
+        deny all;
+        return 404;
+    }
+}

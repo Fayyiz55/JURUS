@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Staff Login — Healthcare Portal</title>
+<style>
+  body { font-family: -apple-system, sans-serif; max-width: 480px; margin: 2em auto; padding: 0 1em; line-height: 1.5; color: #333; }
+  header { border-bottom: 3px solid #006633; padding-bottom: 1em; margin-bottom: 1.5em; }
+  h1 { color: #006633; }
+  form { background: #fafafa; padding: 1.5em; border-radius: 8px; }
+  label { display: block; margin-top: 1em; font-weight: 600; }
+  input { width: 100%; padding: 0.5em; margin-top: 0.25em; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+  button { background: #006633; color: white; padding: 0.8em 1.5em; border: none; border-radius: 4px; cursor: pointer; margin-top: 1.5em; font-size: 1em; width: 100%; }
+  button:hover { background: #004d26; }
+  .error { background: #f8d7da; color: #721c24; padding: 0.8em 1em; border-radius: 4px; margin-bottom: 1em; }
+  .notice { background: #fff3cd; color: #664d03; padding: 0.8em 1em; border-radius: 4px; margin-bottom: 1em; font-size: 0.9em; }
+  .back { display: inline-block; margin-top: 1em; color: #006633; text-decoration: none; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏥 Staff Dashboard</h1>
+</header>
+{% if error %}
+<div class="error">Invalid username or password.</div>
+{% endif %}
+{% if setup_notice %}
+<div class="notice">⚠️ {{ setup_notice }}</div>
+{% endif %}
+<form method="POST" action="/admin/login" autocomplete="off">
+  <label>Username<input type="text" name="username" required autocomplete="username"></label>
+  <label>Password<input type="password" name="password" required autocomplete="current-password"></label>
+  <button type="submit">Sign in</button>
+</form>
+<a class="back" href="/">← Back to portal</a>
+</body>
+</html>

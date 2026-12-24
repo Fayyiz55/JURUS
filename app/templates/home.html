@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Home — Healthcare Portal{% endblock %}
+{% block content %}
+{% if request.query_params.get('booked') %}
+<div class="ok">✅ Your appointment has been booked. We'll send a reminder closer to the date.</div>
+{% endif %}
+{% if request.query_params.get('assistance') %}
+<div class="ok">✅ Your assistance request has been submitted. Our team will contact you shortly.</div>
+{% endif %}
+
+<h2>📢 Latest Health Notices</h2>
+{% for notice in notices %}
+<div class="card">
+  <strong>{{ notice.title }}</strong>
+  <p>{{ notice.content }}</p>
+  <small>Published: {{ notice.published_at.strftime('%d %b %Y') }}</small>
+</div>
+{% endfor %}
+
+<h2>🕐 Current Clinic Queues</h2>
+{% for q in queues %}
+<div class="queue">
+  <span><strong>{{ q.clinic }}</strong></span>
+  <span>Now serving: #{{ q.current_number }} · Waiting: {{ q.waiting }}</span>
+</div>
+{% endfor %}
+{% endblock %}

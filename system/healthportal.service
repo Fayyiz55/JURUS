@@ -1,0 +1,45 @@
+[Unit]
+Description=Healthcare Portal — FastAPI App
+Documentation=https://nationalhealth.gov.my
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=exec
+User=portalapp
+Group=portalapp
+WorkingDirectory=/opt/healthportal
+EnvironmentFile=/etc/healthportal/db.env
+ExecStart=/opt/healthportal/venv/bin/uvicorn app:app \
+    --host 127.0.0.1 \
+    --port 8000 \
+    --workers 2 \
+    --no-access-log
+Restart=always
+RestartSec=5
+
+# === Security hardening ===
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+
+# Allow writing only to journal
+ReadWritePaths=
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=healthportal
+
+[Install]
+WantedBy=multi-user.target

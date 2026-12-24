@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment{% endblock %}
+{% block content %}
+<h2>📅 Book an Appointment</h2>
+<form method="POST" action="/book">
+  <label>Full Name<input type="text" name="name" required></label>
+
+  <label>IC Number<input type="text" name="ic_number" required pattern="[0-9]{6}-[0-9]{2}-[0-9]{4}" placeholder="900101-10-1234"></label>
+
+  <label>Phone Number<input type="tel" name="phone" required pattern="[0-9]{10,11}" placeholder="0123456789"></label>
+
+  <label>Clinic
+    <select name="clinic" required>
+      <option value="">-- Select clinic --</option>
+      <option value="Klinik Kesihatan Klang">Klinik Kesihatan Klang</option>
+      <option value="Klinik Kesihatan Shah Alam">Klinik Kesihatan Shah Alam</option>
+      <option value="Klinik Kesihatan Petaling Jaya">Klinik Kesihatan Petaling Jaya</option>
+    </select>
+  </label>
+
+  <label>Appointment Date
+    <input type="date" name="appointment_date" required min="{{ today }}">
+  </label>
+
+  <label>Appointment Time
+    <select name="appointment_time" required>
+      <option value="">-- Select time slot --</option>
+      <optgroup label="Morning Session (8:00 AM – 12:30 PM)">
+        <option value="08:00">8:00 AM</option>
+        <option value="08:30">8:30 AM</option>
+        <option value="09:00">9:00 AM</option>
+        <option value="09:30">9:30 AM</option>
+        <option value="10:00">10:00 AM</option>
+        <option value="10:30">10:30 AM</option>
+        <option value="11:00">11:00 AM</option>
+        <option value="11:30">11:30 AM</option>
+        <option value="12:00">12:00 PM</option>
+        <option value="12:30">12:30 PM</option>
+      </optgroup>
+      <optgroup label="Afternoon Session (2:00 PM – 4:30 PM)">
+        <option value="14:00">2:00 PM</option>
+        <option value="14:30">2:30 PM</option>
+        <option value="15:00">3:00 PM</option>
+        <option value="15:30">3:30 PM</option>
+        <option value="16:00">4:00 PM</option>
+        <option value="16:30">4:30 PM (last slot)</option>
+      </optgroup>
+    </select>
+  </label>
+
+  <div style="background:#fff8e1; border-left:4px solid #ffa000; padding:0.8em 1em; margin-top:1em; border-radius:4px; font-size:0.9em;">
+    <strong>📌 Clinic Operating Hours (Klinik Kesihatan)</strong><br>
+    <strong>Monday – Friday:</strong> 8:00 AM – 5:00 PM<br>
+    <strong>Lunch break:</strong> 1:00 PM – 2:00 PM (Friday: 12:15 PM – 2:45 PM)<br>
+    <strong>Last appointment slot:</strong> 4:30 PM<br>
+    <strong>Saturday / Sunday / Public Holidays:</strong> Closed<br>
+    <br>
+    <strong>📋 Registration & Arrival</strong><br>
+    Counter opens at <strong>7:30 AM</strong>. Please arrive at least <strong>30 minutes before</strong> your scheduled time for registration.
+  </div>
+
+  <button type="submit">Book Now</button>
+</form>
+{% endblock %}

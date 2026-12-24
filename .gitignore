@@ -1,0 +1,22 @@
+# Secrets
+.env
+*.env
+.dashboard_secret
+*.key
+*.pem
+*.crt
+*.gpg
+*passphrase*
+
+# Backups and logs
+*.sql.gz
+*.log
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Office lock files
+~$*

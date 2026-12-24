@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Staff Dashboard{% endblock %}
+{% block content %}
+<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5em;">
+  <h2 style="margin:0;">🗂 Staff Dashboard</h2>
+  <div>Signed in as <strong>{{ user }}</strong> · <a href="/admin/logout" style="color:#006633;">Log out</a></div>
+</div>
+<p style="margin-top:0; color:#555; font-size:0.9em;">
+  🔒 Patient details (names, IC numbers, contact numbers, notes) are masked or hidden to protect confidentiality.
+</p>
+
+<h2 style="margin-bottom:0.5em;">Overview</h2>
+<div style="display:flex; gap:1em; flex-wrap:wrap; margin-bottom:1.5em;">
+  <div class="card" style="flex:1; min-width:150px;">
+    <strong>{{ stats.total_appointments }}</strong><br><small>Total appointments</small>
+  </div>
+  <div class="card" style="flex:1; min-width:150px;">
+    <strong>{{ stats.today_appointments }}</strong><br><small>Booked for today</small>
+  </div>
+  <div class="card" style="flex:1; min-width:150px;">
+    <strong>{{ stats.total_assistance }}</strong><br><small>Assistance requests</small>
+  </div>
+  <div class="card" style="flex:1; min-width:150px;">
+    <strong>{{ stats.open_assistance }}</strong><br><small>Open requests</small>
+  </div>
+</div>
+
+<h2>📅 Recent Appointments</h2>
+<div style="overflow-x:auto;">
+<table>
+  <tr><th>Ref</th><th>Patient</th><th>IC No.</th><th>Phone</th><th>Email</th><th>Clinic</th><th>Date</th><th>Time</th><th>Status</th></tr>
+  {% for a in appointments %}
+  <tr>
+    <td>#{{ a.id }}</td>
+    <td>{{ a.name_masked }}</td>
+    <td class="mono">{{ a.ic_masked }}</td>
+    <td class="mono">{{ a.phone_masked }}</td>
+    <td>{{ a.email_masked }}</td>
+    <td>{{ a.clinic }}</td>
+    <td>{{ a.date }}</td>
+    <td>{{ a.time }}</td>
+    <td>{{ a.status }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="9">No appointments yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+
+<h2>🆘 Recent Assistance Requests</h2>
+<div style="overflow-x:auto;">
+<table>
+  <tr><th>Ref</th><th>Patient</th><th>Contact</th><th>Request Type</th><th>Details</th><th>Status</th><th>Submitted</th></tr>
+  {% for r in assistance %}
+  <tr>
+    <td>#{{ r.id }}</td>
+    <td>{{ r.name_masked }}</td>
+    <td class="mono">{{ r.contact_masked }}</td>
+    <td>{{ r.request_type }}</td>
+    <td>{{ r.description_note }}</td>
+    <td>{{ r.status }}</td>
+    <td>{{ r.submitted_at }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7">No assistance requests yet.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
